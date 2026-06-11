@@ -1,0 +1,796 @@
+<!-- Warrantilla – Garantie- & Belegmanager mit KI-Erkennung -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Warrantilla — Direktversion (Claude)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F3F7FD; --surface:#FFFFFF; --surface-2:#EAF1FB;
+    --ink:#14213D; --ink-soft:#5C6B86; --line:#E0E8F5;
+    --primary:#1F5FD6; --primary-deep:#143E96; --primary-soft:#E1EBFC;
+    --warn:#E0982E; --warn-soft:#FBEBCF;
+    --danger:#E0584A; --danger-soft:#F8DCD7;
+    --sky:#0E9BB0; --sky-soft:#D8EFF3;
+    --shadow:0 1px 2px rgba(20,33,61,.05),0 12px 30px -12px rgba(20,33,61,.20);
+    --shadow-lg:0 30px 70px -30px rgba(20,63,150,.40);
+    --r:18px; --r-sm:12px;
+    --serif:"Fraunces",Georgia,serif; --sans:"Hanken Grotesk",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:var(--sans);background:var(--bg);color:var(--ink);line-height:1.55;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+    background:radial-gradient(900px 500px at 85% -10%,var(--primary-soft),transparent 60%),
+               radial-gradient(700px 500px at -10% 20%,#DCEBFA,transparent 55%)}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none}
+
+  /* ---------- NAV ---------- */
+  nav{position:sticky;top:0;z-index:50;backdrop-filter:saturate(1.4) blur(12px);
+    background:rgba(251,247,239,.82);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:-.02em}
+  .logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(150deg,var(--primary),var(--primary-deep));
+    display:grid;place-items:center;box-shadow:0 6px 16px -6px var(--primary)}
+  .logo svg{width:19px;height:19px;color:#fff}
+  .nav-links{display:flex;gap:28px;align-items:center;font-weight:500;font-size:15px;color:var(--ink-soft)}
+  .nav-links a:hover{color:var(--ink)}
+  .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;
+    padding:11px 20px;border-radius:99px;transition:.18s transform,.18s box-shadow,.18s background}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 10px 24px -10px var(--primary)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px var(--primary)}
+  .btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+  .btn-ghost:hover{transform:translateY(-2px)}
+  @media(max-width:760px){.nav-links{display:none}}
+
+  /* ---------- HERO ---------- */
+  header{padding:74px 0 46px}
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;
+    color:var(--primary-deep);background:var(--primary-soft);padding:7px 14px;border-radius:99px;letter-spacing:.01em}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--primary);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(40px,6vw,62px);line-height:1.02;
+    letter-spacing:-.03em;margin:22px 0 18px}
+  h1 em{font-style:italic;color:var(--primary)}
+  .lead{font-size:19px;color:var(--ink-soft);max-width:30em;margin-bottom:28px}
+  .hero-cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+  .trust{display:flex;align-items:center;gap:10px;margin-top:26px;color:var(--ink-soft);font-size:14px}
+  .stars{color:var(--warn);letter-spacing:2px}
+  .hero-art{position:relative}
+  .phone{background:linear-gradient(170deg,#fff,#FAF5EC);border:1px solid var(--line);
+    border-radius:34px;padding:14px;box-shadow:var(--shadow-lg);transform:rotate(2deg)}
+  .phone-screen{background:var(--bg);border-radius:24px;overflow:hidden;border:1px solid var(--line)}
+  .ps-head{padding:16px 18px 12px;background:linear-gradient(160deg,var(--primary),var(--primary-deep));color:#fff}
+  .ps-head h4{font-family:var(--serif);font-weight:600;font-size:18px}
+  .ps-head p{font-size:12px;opacity:.85}
+  .ps-card{margin:12px;padding:13px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;
+    display:flex;gap:11px;align-items:center}
+  .ps-ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;font-size:18px}
+  .ps-meta b{display:block;font-size:14px}
+  .ps-meta span{font-size:12px;color:var(--ink-soft)}
+  .ps-badge{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
+  .float{position:absolute;background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;
+    box-shadow:var(--shadow);display:flex;gap:9px;align-items:center;font-size:13px;font-weight:600}
+  .float-1{top:8px;left:-26px;animation:bob 4s ease-in-out infinite}
+  .float-2{bottom:24px;right:-22px;animation:bob 4s ease-in-out infinite .8s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+  @media(max-width:880px){.hero{grid-template-columns:1fr;gap:36px}.hero-art{max-width:340px;margin:0 auto}}
+
+  /* ---------- SECTION ---------- */
+  section{padding:60px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 44px}
+  .sec-tag{font-size:13px;font-weight:700;color:var(--primary);text-transform:uppercase;letter-spacing:.12em}
+  h2{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.5vw,44px);letter-spacing:-.02em;margin:10px 0 12px;line-height:1.05}
+  .sec-head p{color:var(--ink-soft);font-size:17px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:540px){.grid{grid-template-columns:1fr}}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;
+    transition:.2s transform,.2s box-shadow}
+  .feat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .feat .fic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+  .feat h3{font-family:var(--serif);font-weight:600;font-size:19px;margin-bottom:6px}
+  .feat p{font-size:14.5px;color:var(--ink-soft)}
+
+  /* ---------- APP (the working demo) ---------- */
+  #app{display:none;padding:34px 0 90px}
+  #app.on{display:block}
+  .app-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .app-title{font-family:var(--serif);font-size:28px;font-weight:600}
+  .tabs{display:flex;gap:6px;background:var(--surface-2);padding:5px;border-radius:99px;margin:18px 0 24px;width:max-content}
+  .tab{padding:9px 18px;border-radius:99px;font-weight:600;font-size:14px;color:var(--ink-soft)}
+  .tab.on{background:#fff;color:var(--ink);box-shadow:var(--shadow)}
+  .pane{display:none}.pane.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .alert-strip{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r);
+    margin-bottom:20px;font-weight:500;border:1px solid}
+  .alert-warn{background:var(--warn-soft);border-color:#EFD49A;color:#7a5410}
+  .alert-exp{background:var(--danger-soft);border-color:#F0BBB0;color:#8a2f1e}
+  .alert-ok{background:var(--primary-soft);border-color:#BBD0F2;color:var(--primary-deep)}
+
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow)}
+  .capture-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  @media(max-width:760px){.capture-grid{grid-template-columns:1fr}}
+  .cam-stage{position:relative;background:#10201A;border-radius:var(--r);overflow:hidden;aspect-ratio:3/4;
+    display:grid;place-items:center}
+  .cam-stage video,.cam-stage img{width:100%;height:100%;object-fit:cover}
+  .cam-empty{color:#9fb3aa;text-align:center;padding:24px;font-size:14px}
+  .cam-frame{position:absolute;inset:18px;border:2px dashed rgba(255,255,255,.4);border-radius:14px;pointer-events:none}
+  .cam-hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:6px 12px;border-radius:99px;pointer-events:none}
+  .cam-tools{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .pill{padding:10px 16px;border-radius:99px;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff}
+  .pill.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .pill.go{background:var(--primary);color:#fff;border-color:var(--primary)}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:11px 13px;border:1px solid var(--line);
+    border-radius:var(--r-sm);font-family:inherit;font-size:15px;background:#fff;color:var(--ink)}
+  .field input:focus,.field select:focus{outline:2px solid var(--primary-soft);border-color:var(--primary)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .ai-state{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--primary-deep);
+    background:var(--primary-soft);padding:11px 14px;border-radius:var(--r-sm);margin-bottom:14px}
+  .spin{width:16px;height:16px;border:2.5px solid var(--primary);border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  .card-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px;margin-top:6px}
+  .wcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+  .wcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px}
+  .wcard.s-ok::before{background:var(--primary)} .wcard.s-warn::before{background:var(--warn)} .wcard.s-exp::before{background:var(--danger)}
+  .wcard .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .wcard h4{font-family:var(--serif);font-size:18px;font-weight:600}
+  .wcard .sub{font-size:13px;color:var(--ink-soft);margin-top:2px}
+  .stat{font-size:11.5px;font-weight:700;padding:5px 10px;border-radius:99px;white-space:nowrap}
+  .s-ok .stat,.stat.ok{background:var(--primary-soft);color:var(--primary-deep)}
+  .s-warn .stat,.stat.warn{background:var(--warn-soft);color:#7a5410}
+  .s-exp .stat,.stat.exp{background:var(--danger-soft);color:#8a2f1e}
+  .wmeta{display:flex;gap:16px;margin-top:14px;flex-wrap:wrap;font-size:13px}
+  .wmeta b{display:block;font-size:15px;font-family:var(--serif)}
+  .wmeta span{color:var(--ink-soft);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+  .bar{height:6px;border-radius:99px;background:var(--surface-2);margin-top:14px;overflow:hidden}
+  .ins-hint{display:flex;gap:8px;align-items:flex-start;margin-top:12px;padding:9px 12px;border-radius:var(--r-sm);
+    background:var(--sky-soft);color:#0B6B7A;font-size:12.5px;font-weight:600;line-height:1.45;cursor:pointer;
+    border:1px dashed rgba(14,155,176,.45)}
+  .ins-hint small{display:block;font-weight:500;opacity:.85}
+  .consent-back{position:fixed;inset:0;background:rgba(20,33,61,.45);backdrop-filter:blur(4px);
+    display:none;align-items:center;justify-content:center;z-index:200;padding:22px}
+  .consent-card{background:var(--surface);border-radius:var(--r);max-width:430px;width:100%;
+    padding:26px 24px;box-shadow:var(--shadow-lg)}
+  .consent-card h3{font-family:var(--serif);font-size:21px;font-weight:600;margin-bottom:10px}
+  .consent-card p{font-size:14px;color:var(--ink-soft);line-height:1.55;margin-bottom:8px}
+  .consent-card .row{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .consent-card .row .btn{flex:1;justify-content:center;min-width:150px}
+  .bar i{display:block;height:100%;border-radius:99px}
+  .del{position:absolute;top:14px;right:14px;width:26px;height:26px;border-radius:8px;background:var(--surface-2);
+    display:none;place-items:center;color:var(--ink-soft);font-size:15px}
+  .wcard:hover .del{display:grid}
+  .empty{text-align:center;padding:50px 20px;color:var(--ink-soft)}
+  .empty .big{font-size:42px;margin-bottom:10px}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;margin-top:30px;color:var(--ink-soft);font-size:14px}
+  .foot-in{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(40px);background:var(--ink);
+    color:#fff;padding:13px 22px;border-radius:99px;font-weight:600;font-size:14px;opacity:0;transition:.3s;z-index:99;box-shadow:var(--shadow-lg)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .cta-band{background:linear-gradient(150deg,var(--primary),var(--primary-deep));border-radius:28px;
+    padding:54px 40px;text-align:center;color:#fff;box-shadow:var(--shadow-lg)}
+  .cta-band h2{color:#fff}.cta-band p{color:rgba(255,255,255,.85);font-size:17px;margin-bottom:24px}
+  .cta-band .btn-primary{background:#fff;color:var(--primary-deep)}
+  /* plan + pricing */
+  .plan-bar{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .plan-row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+  .plan-up{background:var(--primary);color:#fff;font-weight:600;font-size:13px;padding:7px 15px;border-radius:99px}
+  .plan-note{font-size:12.5px;color:#8a5a10;margin-top:9px;font-weight:600}
+  .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+  @media(max-width:820px){.price-grid{grid-template-columns:1fr;max-width:430px;margin:0 auto}}
+  .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;display:flex;flex-direction:column;position:relative}
+  .pcard.feature{border:2px solid var(--primary);box-shadow:var(--shadow-lg);transform:scale(1.035);z-index:2}
+  @media(max-width:820px){.pcard.feature{transform:none}}
+  .ribbon{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:99px;white-space:nowrap;box-shadow:0 8px 16px -6px var(--primary)}
+  .ptier{font-family:var(--serif);font-size:21px;font-weight:600}
+  .panchor{font-size:13px;color:var(--ink-soft);text-decoration:line-through;margin:9px 0 0;min-height:17px}
+  .pprice{font-family:var(--serif);font-size:42px;font-weight:600;margin:2px 0 8px;letter-spacing:-.02em;line-height:1}
+  .pprice small{font-size:16px;color:var(--ink-soft);font-weight:500}
+  .pnote{font-size:12.5px;color:var(--primary-deep);font-weight:600;background:var(--primary-soft);padding:5px 11px;border-radius:99px;align-self:flex-start;margin-bottom:6px}
+  .scarcity{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#8a5a10;background:var(--warn-soft);padding:8px 12px;border-radius:10px;margin:10px 0 4px;font-weight:600}
+  .plist{list-style:none;margin:16px 0 22px;display:grid;gap:9px;font-size:14.5px}
+  .plist li{display:flex;gap:9px;align-items:flex-start;color:var(--ink-soft)}
+  .plist li::before{content:"✓";color:var(--primary);font-weight:800;flex:none}
+  .pcta{margin-top:auto}
+  .apikey-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 18px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .apikey-box summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--ink)}
+  .apikey-hint{font-size:12.5px;color:var(--ink-soft);margin:10px 0 12px;line-height:1.5}
+  .apikey-hint code{background:var(--surface-2);padding:1px 5px;border-radius:5px}
+</style>
+
+<nav>
+  <div class="wrap nav-in">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Warrantilla</div>
+    <div class="nav-links">
+      <a href="#features">Funktionen</a>
+      <a href="#how">So geht's</a>
+      <a href="#voices">Stimmen</a>
+      <a href="#pricing">Preise</a>
+      <a href="#" onclick="openApp(event)">Live-Demo</a>
+    </div>
+    <button class="btn btn-primary" onclick="openApp(event)">App öffnen</button>
+  </div>
+</nav>
+
+<!-- ===================== LANDING ===================== -->
+<div id="landing">
+<header>
+  <div class="wrap hero">
+    <div>
+      <span class="eyebrow"><span class="dot"></span>Kostenlos · iOS, Android & Web</span>
+      <h1>Behalt den Überblick. <em>Für immer.</em></h1>
+      <p class="lead">Beleg fotografieren — die KI erkennt <b>Kaufdatum, Produkt und Unternehmen</b> automatisch, dazu Preis und Garantiedauer. Du bestimmst selbst, wie viele Tage vorher dich Warrantilla erinnert, <b>bevor</b> eine Garantie verfällt. Vignetten &amp; Maut inklusive.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="openApp(event)">Jetzt ausprobieren →</button>
+        <a class="btn btn-ghost" href="#how">Wie funktioniert's?</a>
+      </div>
+      <div class="trust"><span class="stars">★★★★★</span> Entwickelt für Europa — deine Daten bleiben deine.</div>
+    </div>
+    <div class="hero-art">
+      <div class="float float-1">🔔 Garantie läuft in 14 Tagen ab</div>
+      <div class="float float-2">📸 Beleg in 3 Sek. erfasst</div>
+      <div class="phone">
+        <div class="phone-screen">
+          <div class="ps-head"><h4>Deine Garantien</h4><p>3 aktiv · 1 läuft bald aus</p></div>
+          <div class="ps-card"><div class="ps-ic" style="background:var(--primary-soft)">📱</div><div class="ps-meta"><b>iPhone 15</b><span>Cyberport · bis 04.2026</span></div><span class="ps-badge" style="background:var(--primary-soft);color:var(--primary-deep)">Aktiv</span></div>
+          <div class="ps-card"><div class="ps-ic" style="background:var(--warn-soft)">🎧</div><div class="ps-meta"><b>Sony Kopfhörer</b><span>MediaMarkt · bis 14 T.</span></div><span class="ps-badge" style="background:var(--warn-soft);color:#7a5410">Bald</span></div>
+          <div class="ps-card"><div class="ps-ic" style="background:var(--sky-soft)">🚗</div><div class="ps-meta"><b>Vignette AT 2026</b><span>gültig bis 31.01.2027</span></div><span class="ps-badge" style="background:var(--sky-soft);color:var(--sky)">Maut</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">Funktionen</span>
+      <h2>Beruhigend einfach.</h2>
+      <p>Alles für eine lückenlose Garantieverwaltung — plus das, was die alten Apps vergessen haben.</p>
+    </div>
+    <div class="grid">
+      <div class="feat"><div class="fic" style="background:var(--primary-soft)">📸</div><h3>KI-Belegerkennung</h3><p>Foto genügt. Die KI extrahiert <b>Datum, Produkt und Unternehmen</b> — dazu Preis, Kategorie und Garantiedauer. Ganz ohne Tippen.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--warn-soft)">🔔</div><h3>Garantie-Alarm</h3><p>Push & E-Mail rechtzeitig vor Ablauf. Du reklamierst noch, statt neu zu kaufen.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--sky-soft)">🚗</div><h3>Maut & Vignetten</h3><p>Vignette AT, Telepass, Go-Boxen & Mautkonten hinterlegen — mit automatischem Ablauf-Reminder vor der Einreise.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--primary-soft)">☁️</div><h3>Sicher gespeichert</h3><p>Verschlüsselt, DSGVO-konform, gehostet in der EU. Export jederzeit.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--surface-2)">🔁</div><h3>Garantie übertragen</h3><p>Gerät verkauft? Garantie mit einem Tipp an den neuen Besitzer weitergeben.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--primary-soft)">🌱</div><h3>Reparieren statt wegwerfen</h3><p>Aktive Garantie nutzen, Ressourcen schonen, Geld sparen — gut für dich und den Planeten.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" style="background:var(--surface-2)">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-tag">So geht's</span><h2>In drei Schritten abgesichert.</h2></div>
+    <div class="grid">
+      <div class="feat"><div class="fic" style="background:var(--primary);color:#fff;font-family:var(--serif)">1</div><h3>Abfotografieren</h3><p>Beleg oder Rechnung vor die Kamera halten. Mehr nicht.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--primary);color:#fff;font-family:var(--serif)">2</div><h3>KI prüft</h3><p>Warrantilla liest Datum, Produkt und Unternehmen aus, berechnet das Ablaufdatum — und du legst fest, wann die Erinnerung kommen soll.</p></div>
+      <div class="feat"><div class="fic" style="background:var(--primary);color:#fff;font-family:var(--serif)">3</div><h3>Entspannen</h3><p>Wir melden uns, bevor etwas abläuft. Du musst an nichts mehr denken.</p></div>
+    </div>
+    <div style="text-align:center;margin-top:34px"><button class="btn btn-primary" onclick="openApp(event)">Live-Demo starten →</button></div>
+  </div>
+</section>
+
+<section id="voices">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-tag">Stimmen</span><h2>Endlich ein ruhiges Gewissen.</h2></div>
+    <div class="grid">
+      <div class="feat"><div class="stars">★★★★★</div><p style="margin:8px 0 14px;color:var(--ink);font-size:16px">„Die KI hat meine ganze Rechnung in zwei Sekunden erfasst. Magisch."</p><b>Markus Brandt</b></div>
+      <div class="feat"><div class="stars">★★★★★</div><p style="margin:8px 0 14px;color:var(--ink);font-size:16px">„Der Ablauf-Alarm hat mir eine teure Neuanschaffung erspart."</p><b>Andrea Krüger</b></div>
+      <div class="feat"><div class="stars">★★★★★</div><p style="margin:8px 0 14px;color:var(--ink);font-size:16px">„Vignette & Garantien in einer App — genau das hat gefehlt."</p><b>Stefan Berger</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" style="background:var(--surface-2)">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-tag">Preise</span>
+      <h2>Fair, transparent, ohne Abo-Zwang.</h2>
+      <p>Starte kostenlos. Pro lohnt sich ab der sechsten Garantie — Lifetime ist für alle, die nie wieder an Abos denken wollen.</p>
+    </div>
+    <div class="price-grid">
+      <div class="pcard">
+        <div class="ptier">Free</div>
+        <div class="panchor">&nbsp;</div>
+        <div class="pprice">0 €</div>
+        <div class="pnote">Für immer kostenlos</div>
+        <ul class="plist"><li>Bis zu 5 Garantien</li><li>KI-Belegerkennung (Datum, Produkt, Unternehmen)</li><li>Erinnerung 60 Tage vorher (Standard)</li><li>1 Vignette / Mautkonto</li></ul>
+        <div class="pcta"><button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="openApp(event)">Gratis starten</button></div>
+      </div>
+
+      <div class="pcard feature">
+        <span class="ribbon">★ Beliebteste Wahl</span>
+        <div class="ptier">Pro</div>
+        <div class="panchor">2,99 € / Monat</div>
+        <div class="pprice">29,90 € <small>/ Jahr</small></div>
+        <div class="pnote">Jahresabo = 2 Monate geschenkt</div>
+        <ul class="plist"><li><b>Unbegrenzte</b> Garantien</li><li>Vorwarnzeit frei wählbar (7–90 Tage)</li><li>3-Stufen-Reminder (z.&nbsp;B. 60/30/7 T.)</li><li>Alle Vignetten &amp; Mautkonten</li><li>Jederzeit kündbar</li></ul>
+        <div class="pcta"><button class="btn btn-primary" style="width:100%;justify-content:center" onclick="openApp(event)">Pro wählen</button></div>
+      </div>
+
+      <div class="pcard">
+        <div class="ptier">Lifetime</div>
+        <div class="panchor">statt 29,90 € / Jahr</div>
+        <div class="pprice">99 € <small>einmalig</small></div>
+        <div class="pnote">Einmal zahlen, für immer nutzen</div>
+        <div class="scarcity">⏳ Early-Bird: nur im 1. Jahr nach Launch</div>
+        <ul class="plist"><li>Alles aus Pro</li><li>Keine Folgekosten, nie</li><li>Fair Use: 250 KI-Scans / Jahr</li><li>30 Tage Geld-zurück</li></ul>
+        <div class="pcta"><button class="btn btn-ghost" style="width:100%;justify-content:center" onclick="openApp(event)">Lifetime sichern</button></div>
+      </div>
+    </div>
+    <p style="text-align:center;color:var(--ink-soft);font-size:13px;margin-top:18px">Alle Preise inkl. MwSt. · Jahresabo: 12 Monate zum Preis von 10 · Jederzeit kündbar · Daten jederzeit exportierbar</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap"><div class="cta-band">
+    <h2>Bereit, nie wieder eine Garantie zu vergessen?</h2>
+    <p>Kostenlos starten — in der Web-Demo sofort, ganz ohne Anmeldung.</p>
+    <button class="btn btn-primary" onclick="openApp(event)">App jetzt öffnen →</button>
+  </div></div>
+</section>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <div class="wrap">
+    <div class="app-bar">
+      <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Warrantilla</div>
+      <button class="btn btn-ghost" onclick="closeApp()">← Zur Website</button>
+    </div>
+
+    <div id="alertStrip"></div>
+
+    <div class="tabs">
+      <button class="tab on" data-tab="dash" onclick="setTab('dash')">Übersicht</button>
+      <button class="tab" data-tab="add" onclick="setTab('add')">Erfassen</button>
+      <button class="tab" data-tab="toll" onclick="setTab('toll')">Mobilität</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="pane on" id="pane-dash">
+      <div id="planBar"></div>
+      <div id="warrantyList"></div>
+    </div>
+
+    <!-- ADD / SCAN -->
+    <div class="pane" id="pane-add">
+      <details class="apikey-box">
+        <summary>⚙️ KI-Schlüssel (für Selbst-Hosting) — einmal hinterlegen</summary>
+        <p class="apikey-hint">Optional: Falls die eingebaute Erkennung in dieser Umgebung blockiert wird, trage hier deinen eigenen Anthropic-API-Schlüssel ein — die App nutzt ihn dann automatisch als zweiten Weg. ⚠️ Der Schlüssel bleibt lokal auf deinem Gerät gespeichert und geht direkt an Anthropic. Nicht öffentlich teilen.</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input id="apikey" type="password" placeholder="sk-ant-…" autocomplete="off" style="flex:1;min-width:200px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-sm);font-family:inherit;font-size:14px;background:#fff;color:var(--ink)">
+          <button class="pill go" onclick="saveKey($('apikey').value)">Speichern</button>
+        </div>
+      </details>
+      <div class="capture-grid">
+        <div>
+          <div class="cam-stage" id="camStage">
+            <div class="cam-empty" id="camEmpty">📷<br><br>Kamera starten und Beleg vor den Rahmen halten,<br>oder ein Foto hochladen.</div>
+            <video id="video" autoplay playsinline muted style="display:none" onclick="tapFocus(event)"></video>
+            <div class="cam-hint" id="camHint" style="display:none">Tippen zum Scharfstellen</div>
+            <img id="shot" style="display:none">
+            <div class="cam-frame" id="camFrame" style="display:none"></div>
+          </div>
+          <div class="cam-tools">
+            <button class="pill dark" id="btnStartCam" onclick="startCam()">📷 Kamera starten</button>
+            <button class="pill" id="btnFlash" onclick="toggleFlash()" style="display:none">🔦 Blitz</button>
+            <button class="pill go" id="btnSnap" onclick="snap()" style="display:none">⦿ Aufnehmen</button>
+            <button class="pill" id="btnRetake" onclick="retake()" style="display:none">↺ Neu</button>
+            <button class="pill" id="btnEnh" onclick="toggleEnhance()" style="display:none">🖼️ Original zeigen</button>
+            <button class="pill" id="btnReAI" onclick="analyze(currentImg)" style="display:none">↻ Erneut erkennen</button>
+            <label class="pill" style="cursor:pointer">⬆️ Foto hochladen
+              <input type="file" accept="image/*" style="display:none" onchange="fromFile(event)">
+            </label>
+          </div>
+          <canvas id="canvas" style="display:none"></canvas>
+          <div class="consent-back" id="consentBack" role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+            <div class="consent-card">
+              <h3 id="consentTitle">🔒 Kurz gefragt: KI-Erkennung nutzen?</h3>
+              <p>Zur automatischen Erkennung wird dein Belegfoto <b>einmalig verschlüsselt</b> an den KI-Dienst (Anthropic) gesendet, dort ausgelesen und <b>nicht gespeichert</b>. Alle Ergebnisse bleiben lokal auf deinem Gerät.</p>
+              <p>Ohne Einwilligung funktioniert die App genauso — du füllst die Felder dann manuell aus. Deine Entscheidung kannst du jederzeit über „Ändern" unten im Erfassen-Bereich anpassen.</p>
+              <div class="row">
+                <button class="btn btn-primary" onclick="consentYes()">Ja, KI nutzen</button>
+                <button class="btn btn-ghost" onclick="consentNo()">Nur manuell erfassen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div id="aiState"></div>
+          <div class="field"><label>Produkt</label><input id="f_product" placeholder="z. B. iPhone 15 Pro"></div>
+          <div class="row2">
+            <div class="field"><label>Händler</label><input id="f_store" placeholder="z. B. Cyberport"></div>
+            <div class="field"><label>Kategorie</label>
+              <select id="f_cat"><option>Elektronik</option><option>Haushalt</option><option>Werkzeug</option><option>Möbel</option><option>Fahrzeug</option><option>Sonstiges</option></select>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Preis</label><input id="f_price" type="number" step="0.05" placeholder="0.00"></div>
+            <div class="field"><label>Währung</label><select id="f_cur"><option>EUR</option><option>USD</option></select></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Kaufdatum</label><input id="f_date" type="date"></div>
+            <div class="field"><label>Garantie (Monate)</label><input id="f_months" type="number" value="24"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>⏰ Erinnerung vor Ablauf</label>
+              <select id="f_remind"><option value="90">90 Tage vorher</option><option value="60" selected>60 Tage vorher</option><option value="30">30 Tage vorher</option><option value="14">14 Tage vorher</option><option value="7">7 Tage vorher</option></select>
+            </div>
+            <div class="field"><label>Notiz</label><input id="f_note" placeholder="Seriennummer, Bon-Nr. …"></div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveWarranty()">Garantie speichern</button>
+          <p style="font-size:12px;color:var(--ink-soft);margin-top:10px" id="consentStatus"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOLL -->
+    <div class="pane" id="pane-toll">
+      <div class="panel" style="margin-bottom:20px">
+        <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:14px">Maut / Vignette hinterlegen</h3>
+        <div class="row2">
+          <div class="field"><label>Land / System</label>
+            <select id="t_country"><option>Österreich – Digitale Vignette</option><option>Österreich – Go-Box (LKW)</option><option>Italien – Telepass</option><option>Frankreich – Télépéage</option><option>Slowenien – e-Vignette</option><option>Tschechien – e-Vignette</option><option>Sonstige</option></select>
+          </div>
+          <div class="field"><label>Kennzeichen</label><input id="t_plate" placeholder="z. B. SG 123456"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Gültig ab</label><input id="t_from" type="date"></div>
+          <div class="field"><label>Gültig bis</label><input id="t_until" type="date"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label>Kosten</label><input id="t_cost" type="number" step="0.05" placeholder="0.00"></div>
+          <div class="field"><label>Währung</label><select id="t_cur"><option>EUR</option></select></div>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="saveToll()">Hinterlegen</button>
+      </div>
+      <div id="tollList"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot-in">
+    <div class="brand" style="font-size:20px"><span class="logo" style="width:28px;height:28px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span>Warrantilla</div>
+    <div>Hüter deiner Garantien &amp; Fristen · DSGVO-konform · Hosting in der EU</div>
+    <div>© 2026 Warrantilla — Prototyp</div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- State & Persistenz ---------------- */
+let warranties=[], tolls=[], stream=null, API_KEY='', AI_CONSENT='', pendingImg=null;
+const $=id=>document.getElementById(id);
+const fmtDate=d=>new Date(d).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)};
+
+async function sGet(k){try{const r=await window.storage.get(k);return r?r.value:null;}catch(e){return null;}}
+function sSet(k,v){try{window.storage.set(k,v).catch(()=>{});}catch(e){}}
+async function load(){
+  const w=await sGet('warrantilla:warranties'); if(w){try{warranties=JSON.parse(w);}catch(e){}}
+  const t=await sGet('warrantilla:tolls'); if(t){try{tolls=JSON.parse(t);}catch(e){}}
+  renderWarranties(); renderTolls(); renderAlert();
+}
+function persist(){
+  sSet('warrantilla:warranties',JSON.stringify(warranties));
+  sSet('warrantilla:tolls',JSON.stringify(tolls));
+}
+function saveKey(v){API_KEY=(v||'').trim();sSet('warrantilla:key',API_KEY);
+  toast(API_KEY?'Schlüssel gespeichert ✓ — Erkennung läuft jetzt auch über deinen Zugang':'Schlüssel entfernt');}
+
+/* ---------------- Navigation ---------------- */
+function openApp(e){e&&e.preventDefault();$('landing').style.display='none';$('app').classList.add('on');
+  window.scrollTo(0,0); requestNotif();}
+function closeApp(){$('app').classList.remove('on');$('landing').style.display='block';stopCam();}
+function setTab(t){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));$('pane-'+t).classList.add('on');
+  if(t!=='add')stopCam();}
+
+/* ---------------- Status-Logik (Garantie-Alarm) ---------------- */
+function expiry(w){const d=new Date(w.purchaseDate);d.setMonth(d.getMonth()+(+w.warrantyMonths||0));return d;}
+function daysLeft(w){return Math.ceil((expiry(w)-new Date())/864e5);}
+function remindOf(w){return +w.remindDays||60;}
+function daysSince(w){return Math.floor((new Date()-new Date(w.purchaseDate))/864e5);}
+/* Versicherungs-Touchpoints (Vorschau, Phase 2 — ehrliches Wording!):
+   ① Abschlussfenster: Garantieverlängerungen sind meist nur beim Kauf oder ~30 Tage danach möglich.
+   ② Danach gibt es stattdessen Geräteschutz (jederzeit abschließbar, aber Wartezeit + kein Vorschaden). */
+function insHint(w){
+  const ds=daysSince(w), s=status(w);
+  if(ds>=0&&ds<=30) return `<div class="ins-hint" onclick="insInfo()">🛡️<span><b>Noch ${30-ds} Tage im Abschlussfenster:</b> Garantieverlängerungen sind meist nur bis ~30 Tage nach dem Kauf möglich.<small>Vorschau — Partnerangebot folgt · Provisionshinweis wird transparent angezeigt</small></span></div>`;
+  if(s==='warn'||s==='exp') return `<div class="ins-hint" onclick="insInfo()">🛡️<span><b>Anschluss-Geräteschutz möglich</b> — jederzeit abschließbar. Beachte: kein Schutz für Vorschäden, bei älteren Geräten ca. 3 Monate Wartezeit.<small>Vorschau — Partnerangebot folgt · Provisionshinweis wird transparent angezeigt</small></span></div>`;
+  return '';
+}
+function insInfo(){toast('🛡️ Vorschau: Die Partner-Anbindung (z. B. Geräteschutz) kommt in Phase 2.');}
+function status(w){const d=daysLeft(w);return d<0?'exp':d<=remindOf(w)?'warn':'ok';}
+
+/* ---------------- Kamera ---------------- */
+let track=null, caps=null, origImg=null, enhImg=null, currentImg=null, showingEnh=true;
+const CAM_DEFAULT='📷<br><br>Kamera starten und Beleg vor den Rahmen halten,<br>oder ein Foto hochladen.';
+function camMsg(html){const e=$('camEmpty');e.innerHTML=html;e.style.display='block';}
+async function startCam(){
+  if(!window.isSecureContext || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){
+    camMsg('🔒 Live-Kamera braucht eine sichere <b>HTTPS</b>-Adresse.<br>Öffne die Seite über https:// — oder nutze „Foto hochladen“ (öffnet ebenfalls die Kamera).');
+    return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},
+      width:{ideal:1920},height:{ideal:1080}},audio:false});
+    const v=$('video'); v.srcObject=stream; v.style.display='block';
+    $('camEmpty').style.display='none'; $('camFrame').style.display='block'; $('camHint').style.display='block';
+    $('shot').style.display='none'; $('btnStartCam').style.display='none'; $('btnSnap').style.display='inline-flex';
+    track=stream.getVideoTracks()[0];
+    try{caps=track.getCapabilities?track.getCapabilities():{};}catch(e){caps={};}
+    try{ if(caps.focusMode&&caps.focusMode.includes('continuous')) await track.applyConstraints({advanced:[{focusMode:'continuous'}]}); }catch(e){}
+    if(caps.torch) $('btnFlash').style.display='inline-flex';
+  }catch(err){
+    const n=err&&err.name, embedded=window.self!==window.top;
+    const msg = n==='NotAllowedError' ? (embedded
+        ? '🔒 In dieser eingebetteten Vorschau ist die Live-Kamera gesperrt. Nutze „Foto hochladen“ — oder öffne die selbst-gehostete Version.'
+        : '🔒 Kamerazugriff blockiert. Erlaube die Kamera (Schloss-Symbol in der Adresszeile) und versuche es erneut — oder nutze „Foto hochladen“.')
+      : n==='NotFoundError' ? '📷 Keine Kamera gefunden. Nutze „Foto hochladen“.'
+      : n==='NotReadableError' ? '⚠️ Die Kamera wird von einer anderen App benutzt. Schließe sie und versuche es erneut.'
+      : 'Kamera nicht verfügbar — bitte „Foto hochladen“ nutzen.';
+    camMsg(msg);
+  }
+}
+async function toggleFlash(){
+  if(!track) return;
+  const on=$('btnFlash').classList.toggle('go');
+  try{ await track.applyConstraints({advanced:[{torch:on}]}); }catch(e){ toast('Blitz nicht unterstützt.'); $('btnFlash').classList.remove('go'); }
+}
+async function tapFocus(ev){
+  if(!track||!caps) return;
+  const v=$('video'), r=v.getBoundingClientRect();
+  const x=(ev.clientX-r.left)/r.width, y=(ev.clientY-r.top)/r.height;
+  try{
+    const adv=[];
+    if(caps.focusMode&&caps.focusMode.includes('single-shot')) adv.push({focusMode:'single-shot'});
+    if(caps.pointsOfInterest) adv.push({pointsOfInterest:[{x,y}]});
+    if(adv.length){ await track.applyConstraints({advanced:adv}); toast('Fokus gesetzt ✓'); }
+  }catch(e){}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}track=null;caps=null;
+  const v=$('video');if(v)v.style.display='none';$('camHint').style.display='none';$('btnFlash').style.display='none';$('btnFlash').classList.remove('go');}
+function snap(){
+  const v=$('video'),c=$('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+  c.getContext('2d').drawImage(v,0,0);showShot(c.toDataURL('image/jpeg',0.85)); stopCam();
+}
+function fromFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{const img=new Image();img.onload=()=>{const c=$('canvas');const max=1400;let{width:w,height:h}=img;
+    if(w>max){h=h*max/w;w=max;} c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    showShot(c.toDataURL('image/jpeg',0.85));};img.src=r.result;};r.readAsDataURL(f);}
+/* Beleg-Optimierung: Graustufen + Kontrast für schwer lesbare/blasse Belege */
+function enhanceImage(dataUrl){return new Promise(res=>{
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    const ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+    const id=ctx.getImageData(0,0,c.width,c.height),p=id.data;
+    const C=70, f=(259*(C+255))/(255*(259-C)), br=12;
+    for(let i=0;i<p.length;i+=4){
+      let g=0.299*p[i]+0.587*p[i+1]+0.114*p[i+2];
+      g=f*(g-128)+128+br; g=g<0?0:g>255?255:g;
+      p[i]=p[i+1]=p[i+2]=g;
+    }
+    ctx.putImageData(id,0,0);
+    res(c.toDataURL('image/jpeg',0.85));
+  };
+  img.src=dataUrl;
+});}
+async function showShot(data){
+  origImg=data; enhImg=await enhanceImage(data); showingEnh=true; currentImg=enhImg;
+  const s=$('shot'); s.src=enhImg; s.style.display='block';
+  $('video').style.display='none';$('camEmpty').style.display='none';$('camFrame').style.display='none';$('camHint').style.display='none';
+  $('btnStartCam').style.display='none';$('btnSnap').style.display='none';$('btnFlash').style.display='none';
+  $('btnRetake').style.display='inline-flex';$('btnEnh').style.display='inline-flex';$('btnReAI').style.display='inline-flex';
+  $('btnEnh').textContent='🖼️ Original zeigen';
+  analyze(currentImg);
+}
+function toggleEnhance(){
+  showingEnh=!showingEnh; currentImg=showingEnh?enhImg:origImg;
+  $('shot').src=currentImg;
+  $('btnEnh').textContent=showingEnh?'🖼️ Original zeigen':'✨ Optimiert zeigen';
+}
+function retake(){$('shot').style.display='none';$('camEmpty').innerHTML=CAM_DEFAULT;$('camEmpty').style.display='block';$('aiState').innerHTML='';
+  origImg=enhImg=currentImg=null;
+  $('btnRetake').style.display='none';$('btnEnh').style.display='none';$('btnReAI').style.display='none';$('btnStartCam').style.display='inline-flex';}
+
+/* ---------------- KI-Einwilligung (DSGVO: einmalig, informiert, widerrufbar) ---------------- */
+async function loadConsent(){AI_CONSENT=(await sGet('warrantilla:aiconsent'))||''; updateConsentUI();}
+function setConsent(v){AI_CONSENT=v;sSet('warrantilla:aiconsent',v); updateConsentUI();}
+function askConsent(){$('consentBack').style.display='flex';}
+function consentYes(){setConsent('yes');$('consentBack').style.display='none';toast('Einwilligung gespeichert ✓');if(pendingImg){const img=pendingImg;pendingImg=null;analyze(img);}}
+function consentNo(){setConsent('no');$('consentBack').style.display='none';pendingImg=null;manualDecline();}
+function manualDecline(){
+  $('aiState').innerHTML='<div class="ai-state" style="background:var(--surface-2);color:var(--ink-soft)">✋ KI-Erkennung deaktiviert — dein Foto bleibt vollständig auf dem Gerät. Bitte Felder manuell ausfüllen. (Jederzeit änderbar — siehe „Ändern" unten.)</div>';
+  if(!$('f_date').value)$('f_date').value=new Date().toISOString().slice(0,10);
+}
+function resetConsent(){setConsent('');toast('Zurückgesetzt — beim nächsten Scan wirst du erneut gefragt.');}
+function updateConsentUI(){const e=$('consentStatus');if(!e)return;
+  const s=AI_CONSENT==='yes'?'<b style="color:var(--primary-deep)">erteilt ✓</b>':AI_CONSENT==='no'?'<b style="color:#a3473c">abgelehnt</b>':'<b>noch nicht abgefragt</b>';
+  e.innerHTML='KI-Einwilligung: '+s+' &nbsp;<button class="pill" style="padding:5px 12px;font-size:12.5px" onclick="resetConsent()">Ändern</button>';}
+
+/* ---------------- KI-Rechnungserkennung ---------------- */
+async function analyze(dataUrl){
+  if(!dataUrl) return;
+  if(AI_CONSENT==='no'){manualDecline();return;}
+  if(AI_CONSENT!=='yes'){pendingImg=dataUrl;askConsent();return;}
+  $('aiState').innerHTML='<div class="ai-state"><span class="spin"></span>KI liest den Beleg aus …</div>';
+  const b64=dataUrl.split(',')[1];
+  const prompt=`Du bist eine robuste OCR-Rechnungs-Engine. Der Beleg kann zerknittert, blass, schräg fotografiert oder ein verblasster Thermobon sein — lies auch schwach erkennbare Zeichen so gut wie möglich. Gib AUSSCHLIESSLICH gültiges JSON zurück, ohne Markdown, ohne Erklärung. Schema:
+{"product":string,"store":string,"price":number,"currency":"EUR"|"USD","purchaseDate":"YYYY-MM-DD","warrantyMonths":number,"category":"Elektronik"|"Haushalt"|"Werkzeug"|"Möbel"|"Fahrzeug"|"Sonstiges"}
+Regeln: Antworte IMMER und AUSNAHMSLOS nur mit dem JSON-Objekt — auch bei sensiblen Belegen (z. B. Apotheke, Rezept, Arzt): dann product neutral benennen (z. B. "Apothekenkauf"). Kein einleitender Satz, keine Entschuldigung, kein Markdown. warrantyMonths = übliche Garantie schätzen (Elektronik/Haushalt 24, Verbrauchsgüter/Apotheke 6). Unleserliche Felder sinnvoll schätzen. purchaseDate heute, falls unbekannt.`;
+  const body=m=>JSON.stringify({model:m,max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+          {type:'text',text:prompt}]}]});
+  async function callApi(){
+    try{ // Weg 1: eingebauter Zugang (ohne Schlüssel)
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+        headers:{'content-type':'application/json'},body:body('claude-sonnet-4-20250514')});
+      const d=await r.json().catch(()=>null);
+      if(r.ok&&d) return d;
+      if(!API_KEY) throw new Error('Eingebauter Zugang: HTTP '+r.status+(d&&d.error?' — '+(d.error.message||d.error.type):''));
+    }catch(e){ if(!API_KEY) throw new Error('Diese Umgebung blockiert die KI-Verbindung ('+(e.message||'Netzwerk')+'). Tipp: Eigenen API-Schlüssel unten unter „⚙️" eintragen — dann klappt es sofort.'); }
+    // Weg 2: eigener Schlüssel (automatischer Fallback)
+    const r2=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',
+      headers:{'content-type':'application/json','x-api-key':API_KEY,
+        'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:body('claude-sonnet-4-6')});
+    const d2=await r2.json().catch(()=>null);
+    if(!r2.ok||!d2) throw new Error('Eigener Schlüssel: HTTP '+r2.status+(d2&&d2.error?' — '+(d2.error.message||d2.error.type):''));
+    return d2;
+  }
+  try{
+    const d=await callApi();
+    let txt=(d.content||[]).map(i=>i.text||'').join('');
+    const m=txt.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error('Unerwartete Antwort: '+txt.replace(/\s+/g,' ').slice(0,140));
+    const j=JSON.parse(m[0]);
+    $('f_product').value=j.product||''; $('f_store').value=j.store||'';
+    $('f_price').value=j.price||''; if(j.currency)$('f_cur').value=j.currency;
+    $('f_date').value=j.purchaseDate||new Date().toISOString().slice(0,10);
+    $('f_months').value=j.warrantyMonths||24; if(j.category)$('f_cat').value=j.category;
+    const rsug=(j.warrantyMonths&&j.warrantyMonths<=6)?'14':'60'; $('f_remind').value=rsug;
+    $('aiState').innerHTML='<div class="ai-state">✓ Erkannt — <b>'+esc($('f_date').value)+'</b> · <b>'+esc(j.product||'?')+'</b> · <b>'+esc(j.store||'?')+'</b>. Erinnerung: <b>'+rsug+' Tage vor Ablauf</b> vorgeschlagen — bitte prüfen und speichern.</div>';
+  }catch(err){
+    $('aiState').innerHTML='<div class="ai-state" style="background:var(--warn-soft);color:#7a5410">⚠ Auto-Erkennung fehlgeschlagen: '+esc(err&&err.message||'unbekannt')+'<br>↻ Tippe „Erneut erkennen" — oder Felder manuell ausfüllen.</div>';
+    if(!$('f_date').value)$('f_date').value=new Date().toISOString().slice(0,10);
+  }
+}
+
+/* ---------------- CRUD Garantien ---------------- */
+function saveWarranty(){
+  const p=$('f_product').value.trim();
+  if(!p){toast('Bitte ein Produkt angeben.');return;}
+  warranties.unshift({id:Date.now(),product:p,store:$('f_store').value.trim(),category:$('f_cat').value,
+    price:+$('f_price').value||0,currency:$('f_cur').value,
+    purchaseDate:$('f_date').value||new Date().toISOString().slice(0,10),
+    warrantyMonths:+$('f_months').value||24,remindDays:+$('f_remind').value||60,note:$('f_note').value.trim()});
+  persist();renderWarranties();renderAlert();
+  ['f_product','f_store','f_price','f_note'].forEach(i=>$(i).value='');
+  retake();setTab('dash');toast('Garantie gespeichert ✓');
+}
+function delWarranty(id){warranties=warranties.filter(w=>w.id!==id);persist();renderWarranties();renderAlert();}
+
+const ICON={Elektronik:'📱',Haushalt:'🏠',Werkzeug:'🔧',Möbel:'🛋️',Fahrzeug:'🚗',Sonstiges:'📦'};
+function renderWarranties(){
+  const el=$('warrantyList');
+  if(!warranties.length){el.innerHTML='<div class="empty"><div class="big">🗂️</div><h3 style="font-family:var(--serif);font-size:22px;margin-bottom:6px">Noch keine Garantien</h3><p>Tippe auf „Beleg scannen" und lass die KI die Arbeit machen.</p></div>';return;}
+  el.innerHTML='<div class="card-list">'+warranties.map(w=>{
+    const s=status(w),dl=daysLeft(w),total=w.warrantyMonths*30.4;
+    const pct=Math.max(0,Math.min(100,(dl/total)*100));
+    const col=s==='ok'?'var(--primary)':s==='warn'?'var(--warn)':'var(--danger)';
+    const lbl=s==='exp'?'Abgelaufen':s==='warn'?dl+' Tage übrig':'Aktiv';
+    return `<div class="wcard s-${s}">
+      <button class="del" onclick="delWarranty(${w.id})">✕</button>
+      <div class="top"><div><h4>${ICON[w.category]||'📦'} ${esc(w.product)}</h4>
+        <div class="sub">${esc(w.store||'—')} · ${esc(w.category)}</div></div>
+        <span class="stat">${lbl}</span></div>
+      <div class="wmeta">
+        <div><span>Gekauft</span><b>${fmtDate(w.purchaseDate)}</b></div>
+        <div><span>Läuft ab</span><b>${fmtDate(expiry(w))}</b></div>
+        <div><span>Erinnerung</span><b>${remindOf(w)} Tage vorher</b></div>
+        <div><span>Preis</span><b>${w.price?w.currency+' '+w.price.toFixed(2):'—'}</b></div>
+      </div>
+      <div class="bar"><i style="width:${pct}%;background:${col}"></i></div>
+      ${w.note?`<div class="sub" style="margin-top:10px">📝 ${esc(w.note)}</div>`:''}
+      ${insHint(w)}
+    </div>`;}).join('')+'</div>';
+}
+
+/* ---------------- CRUD Maut ---------------- */
+function saveToll(){
+  if(!$('t_until').value){toast('Bitte Ablaufdatum angeben.');return;}
+  tolls.unshift({id:Date.now(),country:$('t_country').value,plate:$('t_plate').value.trim(),
+    from:$('t_from').value,until:$('t_until').value,cost:+$('t_cost').value||0,cur:$('t_cur').value});
+  persist();renderTolls();renderAlert();
+  ['t_plate','t_cost'].forEach(i=>$(i).value='');toast('Vignette hinterlegt ✓');
+}
+function delToll(id){tolls=tolls.filter(t=>t.id!==id);persist();renderTolls();renderAlert();}
+function renderTolls(){
+  const el=$('tollList');
+  if(!tolls.length){el.innerHTML='<div class="empty"><div class="big">🚗</div><p>Noch keine Vignetten hinterlegt.</p></div>';return;}
+  el.innerHTML='<div class="card-list">'+tolls.map(t=>{
+    const dl=Math.ceil((new Date(t.until)-new Date())/864e5);
+    const s=dl<0?'exp':dl<=30?'warn':'ok';
+    const lbl=dl<0?'Abgelaufen':dl<=30?dl+' Tage übrig':'Gültig';
+    return `<div class="wcard s-${s}"><button class="del" onclick="delToll(${t.id})">✕</button>
+      <div class="top"><div><h4>🚗 ${esc(t.country)}</h4><div class="sub">${esc(t.plate||'—')}</div></div>
+      <span class="stat">${lbl}</span></div>
+      <div class="wmeta"><div><span>Gültig bis</span><b>${fmtDate(t.until)}</b></div>
+      <div><span>Kosten</span><b>${t.cost?t.cur+' '+t.cost.toFixed(2):'—'}</b></div></div></div>`;}).join('')+'</div>';
+}
+
+/* ---------------- Alarm-Strip + Notifications ---------------- */
+function renderAlert(){
+  const soonW=warranties.filter(w=>{const d=daysLeft(w);return d>=0&&d<=remindOf(w);});
+  const tList=tolls.map(t=>({t,d:Math.ceil((new Date(t.until)-new Date())/864e5)}))
+    .filter(o=>o.d>=0&&o.d<=30).sort((a,b)=>a.d-b.d);
+  let html='';
+  if(tList.length){const o=tList[0],urg=o.d<=7;
+    html+=`<div class="alert-strip ${urg?'alert-exp':'alert-warn'}">🚗 <b>Vignette läuft ${o.d===0?'heute':'in '+o.d+' Tag'+(o.d>1?'en':'')} ab</b> — ${esc(o.t.country)} (${esc(o.t.plate||'—')}). Jetzt erneuern, bevor es an der Grenze teuer wird.</div>`;}
+  if(soonW.length){
+    html+=`<div class="alert-strip alert-warn">🔔 <b>${soonW.length} Garantie${soonW.length>1?'n':''}</b> läu${soonW.length>1?'fen':'ft'} bald ab — handeln statt neu kaufen. <span style="opacity:.85">🛡️ Tipp: Anschluss-Geräteschutz ist jederzeit möglich (Wartezeit beachten).</span></div>`;}
+  if(!html) html=`<div class="alert-strip alert-ok">✓ Alles im grünen Bereich. Du bist abgesichert.</div>`;
+  $('alertStrip').innerHTML=html;
+  renderPlan();
+  if(soonW.length||tList.length) notify(soonW,tList.map(o=>o.t));
+}
+const FREE_LIMIT=5;
+function renderPlan(){
+  const el=$('planBar'); if(!el) return;
+  const used=warranties.length, over=used>=FREE_LIMIT, pct=Math.min(100,used/FREE_LIMIT*100);
+  el.innerHTML=`<div class="plan-bar">
+    <div class="plan-row"><span><b>Gratis-Plan</b> · ${used} von ${FREE_LIMIT} Garantien genutzt</span>
+    <button class="plan-up" onclick="scrollPricing()">Upgrade</button></div>
+    <div class="bar" style="margin-top:9px"><i style="width:${pct}%;background:${over?'var(--warn)':'var(--primary)'}"></i></div>
+    ${over?'<div class="plan-note">⚠ Limit erreicht — mit Lifetime (99 € einmalig) oder Pro unbegrenzt sichern.</div>':''}
+  </div>`;
+}
+function scrollPricing(){closeApp();setTimeout(()=>{const p=document.getElementById('pricing');if(p)p.scrollIntoView({behavior:'smooth'});},120);}
+function requestNotif(){if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();}
+let notified=false;
+function notify(w,t){
+  if(notified||!('Notification'in window)||Notification.permission!=='granted')return;
+  notified=true;const first=w[0]||t[0];if(!first)return;
+  const name=first.product||first.country;
+  try{new Notification('Warrantilla — Garantie-Alarm 🔔',{body:`„${name}" läuft bald ab. Tippe, um Details zu sehen.`});}catch(e){}
+}
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------------- Seed-Demo beim ersten Start ---------------- */
+async function seedIfEmpty(){
+  await loadConsent();
+  API_KEY=(await sGet('warrantilla:key'))||'';
+  const ke=$('apikey'); if(ke) ke.value=API_KEY;
+  await load();
+  if(!warranties.length&&!tolls.length){
+    const t=new Date();const iso=d=>d.toISOString().slice(0,10);
+    const a=new Date(t);a.setMonth(a.getMonth()-22);
+    const b=new Date(t);b.setMonth(b.getMonth()-3);
+    warranties=[
+      {id:1,product:'iPhone 15',store:'Cyberport',category:'Elektronik',price:899,currency:'EUR',purchaseDate:iso(b),warrantyMonths:24,note:'IMEI 35-xxxxx'},
+      {id:2,product:'Sony WH-1000XM5',store:'MediaMarkt',category:'Elektronik',price:329,currency:'EUR',purchaseDate:iso(a),warrantyMonths:24,note:''},
+    ];
+    const v=new Date(t);v.setMonth(v.getMonth()+10);
+    tolls=[{id:3,country:'Österreich – Digitale Vignette',plate:'W 12345 X',from:iso(t),until:iso(v),cost:103.80,cur:'EUR'}];
+    persist();renderWarranties();renderTolls();renderAlert();
+  }
+}
+seedIfEmpty();
+</script>
